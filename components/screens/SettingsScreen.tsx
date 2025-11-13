@@ -4,9 +4,11 @@ import React, { useState, useEffect } from 'react';
 import { useSettings } from '../../contexts/SettingsContext';
 import { UserSettings } from '../../types';
 import Card from '../Card';
+import { useAuth } from '../../contexts/AuthContext';
 
 const SettingsScreen: React.FC = () => {
     const { settings, saveSettings } = useSettings();
+    const { currentUser, logout } = useAuth();
     const [formData, setFormData] = useState<UserSettings>(settings);
     const [saved, setSaved] = useState(false);
 
@@ -97,6 +99,18 @@ const SettingsScreen: React.FC = () => {
                     </button>
                 </form>
             </Card>
+            {currentUser && (
+                <div className="mt-6">
+                    <Card>
+                        <div className="flex items-center justify-between">
+                            <p>Logado como <span className="font-semibold">{currentUser.name}</span></p>
+                            <button onClick={logout} className="bg-red-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-red-600 transition-colors">
+                                Sair
+                            </button>
+                        </div>
+                    </Card>
+                </div>
+            )}
         </div>
     );
 };

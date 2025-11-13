@@ -10,6 +10,23 @@ export interface UserSettings {
   completedTasks: number[];
 }
 
+export interface User {
+  name: string;
+  email: string;
+  password?: string;
+}
+
+export interface AuthContextType {
+    currentUser: User | null;
+    loading: boolean;
+    bypassAuth: boolean;
+    setBypassAuth: (bypass: boolean) => void;
+    login: (email: string, password: string) => Promise<boolean>;
+    register: (name: string, email: string, password: string) => Promise<boolean>;
+    logout: () => void;
+}
+
+
 export interface QuitStats {
   days: number;
   hours: number;

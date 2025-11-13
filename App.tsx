@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { SettingsProvider, useSettings } from './contexts/SettingsContext';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
 import OnboardingScreen from './components/screens/OnboardingScreen';
 import HomeScreen from './components/screens/HomeScreen';
 import AchievementsScreen from './components/screens/AchievementsScreen';
@@ -7,21 +8,40 @@ import GuideScreen from './components/screens/GuideScreen';
 import SettingsScreen from './components/screens/SettingsScreen';
 import BreathingScreen from './components/screens/BreathingScreen';
 import TasksScreen from './components/screens/TasksScreen';
+import LoginScreen from './components/screens/LoginScreen';
+import RegisterScreen from './components/screens/RegisterScreen';
 import Header from './components/Header';
 import BottomNav from './components/BottomNav';
 import { Screen } from './types';
 
 const AppContent: React.FC = () => {
-    const { settings, loading } = useSettings();
+    const { currentUser, loading: authLoading, bypassAuth, setBypassAuth } = useAuth();
+    const { settings, loading: settingsLoading, isPristine } = useSettings();
     const [activeScreen, setActiveScreen] = useState<Screen>(Screen.Home);
+    const [authView, setAuthView] = useState<'login' | 'register'>('login');
 
-    const isFirstTime = useMemo(() => !settings.quitDate, [settings.quitDate]);
-
-    if (loading) {
+    if (authLoading || settingsLoading) {
         return <div className="flex items-center justify-center h-screen bg-[#6CAEDD] text-white text-2xl font-bold">Loading...</div>;
     }
+    
+    // Auth Flow: if not logged in and not choosing to be a guest, show auth screens
+    if (!currentUser && !bypassAuth) {
+        if(isPristine) {
+            return <OnboardingScreen />;
+        }
+        
+        if (authView === 'login') {
+            return <LoginScreen 
+                onSwitchToRegister={() => setAuthView('register')} 
+                onContinueAsGuest={() => setBypassAuth(true)} 
+            />;
+        } else {
+            return <RegisterScreen onSwitchToLogin={() => setAuthView('login')} />;
+        }
+    }
 
-    if (isFirstTime) {
+    // Onboarding for new user or guest
+    if (isPristine || !settings.quitDate) {
         return <OnboardingScreen />;
     }
     
@@ -58,9 +78,11 @@ const AppContent: React.FC = () => {
 
 const App: React.FC = () => {
     return (
-        <SettingsProvider>
-            <AppContent />
-        </SettingsProvider>
+        <AuthProvider>
+            <SettingsProvider>
+                <AppContent />
+            </SettingsProvider>
+        </AuthProvider>
     );
 };
 

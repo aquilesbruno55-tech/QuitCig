@@ -20,11 +20,9 @@ const OnboardingScreen: React.FC = () => {
     
     const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { value } = e.target;
-        // Combine date and current time
-        const date = new Date(value);
-        const now = new Date();
-        date.setHours(now.getHours(), now.getMinutes(), now.getSeconds());
-        setFormData(prev => ({...prev, quitDate: date.toISOString() }));
+        if (value) {
+            setFormData(prev => ({...prev, quitDate: new Date(value).toISOString() }));
+        }
     };
 
     const nextStep = () => setStep(s => s + 1);
@@ -38,11 +36,12 @@ const OnboardingScreen: React.FC = () => {
             cigsPerPack: formData.cigsPerPack || 20,
             costPerPack: formData.costPerPack || 10,
             goalInDays: formData.goalInDays || 90,
-            // FIX: Initialize completedTasks for new user settings.
             completedTasks: [],
         };
         saveSettings(settingsToSave);
     };
+
+    const isNextDisabled = !formData.quitDate;
 
     return (
         <div className="min-h-screen bg-[#6CAEDD] flex flex-col items-center justify-center p-4">
@@ -57,12 +56,12 @@ const OnboardingScreen: React.FC = () => {
                     <div className="space-y-4 animate-fade-in">
                         <h2 className="text-xl font-semibold text-center">Quando foi seu último cigarro?</h2>
                         <input
-                            type="date"
+                            type="datetime-local"
                             name="quitDate"
                             onChange={handleDateChange}
                             className="w-full p-3 rounded-lg bg-white/30 text-black placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-300"
                         />
-                        <button onClick={nextStep} className="w-full bg-white text-[#6CAEDD] font-bold py-3 rounded-lg hover:bg-gray-100 transition-colors">Próximo</button>
+                        <button onClick={nextStep} disabled={isNextDisabled} className="w-full bg-white text-[#6CAEDD] font-bold py-3 rounded-lg hover:bg-gray-100 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed">Próximo</button>
                     </div>
                 )}
 
@@ -83,7 +82,7 @@ const OnboardingScreen: React.FC = () => {
                         </div>
                         <div className="flex justify-between space-x-2">
                             <button onClick={prevStep} className="w-1/2 bg-white/50 text-white font-bold py-3 rounded-lg hover:bg-white/70 transition-colors">Voltar</button>
-                            <button onClick={handleSubmit} className="w-1/2 bg-white text-[#6CAEDD] font-bold py-3 rounded-lg hover:bg-gray-100 transition-colors">Começar! 🎉</button>
+                            <button onClick={handleSubmit} className="w-1/2 bg-white text-[#6CAEDD] font-bold py-3 rounded-lg hover:bg-gray-100 transition-colors">Salvar e começar minha jornada</button>
                         </div>
                     </div>
                 )}
